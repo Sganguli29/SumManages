@@ -42,8 +42,9 @@ export default function CalendarView() {
   });
 
   return (
-    <div className="space-y-10 max-w-5xl mx-auto">
-      <h1 className="text-2xl font-bold text-white" style={{ fontFamily: 'Outfit, sans-serif' }}>Calendar</h1>
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 max-w-7xl mx-auto items-start">
+      <div className="lg:col-span-8 space-y-6">
+        <h1 className="text-2xl font-bold text-white" style={{ fontFamily: 'Outfit, sans-serif' }}>Calendar</h1>
 
       <div className="glass rounded-3xl p-8">
         {/* Header */}
@@ -103,30 +104,50 @@ export default function CalendarView() {
         </div>
       </div>
 
-      {/* Selected day tasks */}
-      <div className="glass rounded-3xl p-8">
-        <h3 className="font-semibold text-white mb-3 text-sm">
-          Tasks for {selectedDate.toLocaleDateString('en-IN', { day: 'numeric', month: 'long' })}
-        </h3>
-        {selectedDayTasks.length === 0 ? (
-          <div className="text-center py-6">
-            <p className="text-slate-500 text-sm">No tasks for this day</p>
-            <button onClick={() => setCurrentView('tasks')} className="mt-2 text-xs text-purple-400 hover:text-purple-300">
-              + Add Task
-            </button>
-          </div>
-        ) : (
-          <div className="space-y-2">
-            {selectedDayTasks.map(t => (
-              <div key={t.id} className="flex items-center gap-3 p-2.5 rounded-xl bg-white/5">
-                <div className="w-2 h-2 rounded-full flex-shrink-0"
-                  style={{ background: t.completed ? '#4ade80' : '#a855f7' }} />
-                <span className={`text-sm flex-1 ${t.completed ? 'line-through text-slate-500' : 'text-white'}`}>{t.title}</span>
-                <span className="text-xs text-slate-500 font-mono">{t.time}</span>
+      </div>
+
+      {/* Right side context panel */}
+      <div className="hidden lg:flex lg:col-span-4 flex-col h-full space-y-6 sticky top-24">
+        {/* Selected day tasks */}
+        <div className="glass rounded-3xl p-8">
+          <h3 className="font-semibold text-white mb-3 text-sm">
+            Tasks for {selectedDate.toLocaleDateString('en-IN', { day: 'numeric', month: 'long' })}
+          </h3>
+          {selectedDayTasks.length === 0 ? (
+            <div className="text-center py-6">
+              <p className="text-slate-500 text-sm">No tasks for this day</p>
+              <button onClick={() => setCurrentView('tasks')} className="mt-2 text-xs text-purple-400 hover:text-purple-300">
+                + Add Task
+              </button>
+            </div>
+          ) : (
+            <div className="space-y-2">
+              {selectedDayTasks.map(t => (
+                <div key={t.id} className="flex items-center gap-3 p-2.5 rounded-xl bg-white/5 border border-white/5">
+                  <div className="w-2 h-2 rounded-full flex-shrink-0"
+                    style={{ background: t.completed ? '#4ade80' : '#a855f7' }} />
+                  <span className={`text-sm flex-1 ${t.completed ? 'line-through text-slate-500' : 'text-white'}`}>{t.title}</span>
+                  <span className="text-xs text-slate-500 font-mono">{t.time}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Upcoming Deadlines Panel */}
+        <div className="glass rounded-3xl p-8">
+          <h3 className="font-semibold text-white mb-3 text-sm flex items-center gap-2">
+            <span className="text-red-400">🔴</span> Upcoming Deadlines
+          </h3>
+          <div className="space-y-3 mt-4">
+            {tasks.filter(t => !t.completed).slice(0, 3).map((t, i) => (
+              <div key={i} className="flex flex-col gap-1 pb-3 border-b border-white/5 last:border-0 last:pb-0">
+                <p className="text-sm text-white">{t.title}</p>
+                <span className="text-xs text-red-400">Due: Tomorrow, {t.time}</span>
               </div>
             ))}
           </div>
-        )}
+        </div>
       </div>
     </div>
   );

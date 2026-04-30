@@ -30,9 +30,26 @@ export const AppProvider = ({ children }) => {
     return () => window.removeEventListener('keydown', handler);
   }, []);
 
-  const toggleTask = useCallback((id) => {
-    setTasks(prev => prev.map(t => t.id === id ? { ...t, completed: !t.completed } : t));
+  const addNotification = useCallback((msg, type = 'info') => {
+    const id = Date.now();
+    setNotifications(prev => [...prev, { id, msg, type }]);
+    setTimeout(() => setNotifications(prev => prev.filter(n => n.id !== id)), 4000);
   }, []);
+
+  const toggleTask = useCallback((id) => {
+    setTasks(prev => {
+      const next = prev.map(t => t.id === id ? { ...t, completed: !t.completed } : t);
+      const justCompleted = !prev.find(t => t.id === id)?.completed;
+      
+      if (justCompleted && next.length > 0 && next.every(t => t.completed)) {
+        import('canvas-confetti').then((module) => {
+          module.default({ particleCount: 200, spread: 100, origin: { y: 0.5 }, colors: ['#a855f7', '#4ade80', '#FF6B35'] });
+        });
+        setTimeout(() => addNotification('All tasks completed! Amazing day! 🎉', 'success'), 500);
+      }
+      return next;
+    });
+  }, [addNotification]);
 
   const addTask = useCallback((task) => {
     const newTask = {
@@ -52,11 +69,7 @@ export const AppProvider = ({ children }) => {
     setTasks(prev => prev.filter(t => t.id !== id));
   }, []);
 
-  const addNotification = useCallback((msg, type = 'info') => {
-    const id = Date.now();
-    setNotifications(prev => [...prev, { id, msg, type }]);
-    setTimeout(() => setNotifications(prev => prev.filter(n => n.id !== id)), 4000);
-  }, []);
+
 
   const completedToday = tasks.filter(t => t.completed).length;
   const totalToday = tasks.length;

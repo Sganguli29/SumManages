@@ -78,29 +78,51 @@ export default function FocusMode() {
           style={{ background: 'radial-gradient(circle, #FF6B35, transparent)', filter: 'blur(40px)', animationDelay: '3s' }} />
       </div>
 
-      <div className="relative z-10 w-full max-w-3xl mx-auto space-y-10 px-4">
-        {/* Mode selector */}
-        <div className="flex items-center justify-center gap-2">
-          {[{ id: 'pomodoro', label: 'Focus' }, { id: 'short', label: 'Short Break' }, { id: 'long', label: 'Long Break' }].map(m => (
-            <button key={m.id} onClick={() => setMode(m.id)}
-              className={`px-5 py-3 rounded-2xl text-sm font-medium transition-smooth shadow-sm ${mode === m.id ? 'text-white shadow-purple-500/20' : 'text-slate-400'}`}
-              style={mode === m.id ? { background: 'linear-gradient(135deg, #a855f7, #FF6B35)' } : { background: 'rgba(255,255,255,0.05)' }}>
-              {m.label}
-            </button>
-          ))}
+      <div className="relative z-10 w-full max-w-7xl mx-auto px-4 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start mt-8">
+        
+        {/* Left Column: Task Details */}
+        <div className="lg:col-span-3 space-y-6">
+          {task ? (
+            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
+              className="glass rounded-3xl p-8"
+              style={{ border: '1px solid rgba(168,85,247,0.2)' }}>
+              <h2 className="text-lg font-bold text-white mb-2">{task.title}</h2>
+              <p className="text-slate-400 text-sm mb-4">{task.description || 'Stay focused. You got this.'}</p>
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="text-xs px-2 py-1 rounded-full bg-purple-500/10 text-purple-400">{task.category}</span>
+                <span className={`text-xs px-2 py-1 rounded-full bg-white/5 ${task.priority === 'urgent' ? 'text-red-400' : 'text-slate-300'}`}>{task.priority}</span>
+              </div>
+            </motion.div>
+          ) : (
+            <div className="glass rounded-3xl p-8 text-center text-slate-500 text-sm">
+              No active task selected.
+            </div>
+          )}
         </div>
 
-        {/* Timer */}
-        <div className="flex flex-col items-center gap-10">
+        {/* Center Column: Timer & Controls */}
+        <div className="lg:col-span-6 flex flex-col items-center gap-10">
+          {/* Mode selector */}
+          <div className="flex items-center justify-center gap-2">
+            {[{ id: 'pomodoro', label: 'Focus' }, { id: 'short', label: 'Short Break' }, { id: 'long', label: 'Long Break' }].map(m => (
+              <button key={m.id} onClick={() => setMode(m.id)}
+                className={`px-5 py-3 rounded-2xl text-sm font-medium transition-smooth shadow-sm ${mode === m.id ? 'text-white shadow-purple-500/20' : 'text-slate-400'}`}
+                style={mode === m.id ? { background: 'linear-gradient(135deg, #a855f7, #FF6B35)' } : { background: 'rgba(255,255,255,0.05)' }}>
+                {m.label}
+              </button>
+            ))}
+          </div>
+
+          {/* Timer */}
           <div className="relative">
-            <svg width="220" height="220" viewBox="0 0 220 220">
-              <circle cx="110" cy="110" r="90" fill="none" stroke="rgba(255,255,255,0.05)" strokeWidth="10" />
+            <svg width="280" height="280" viewBox="0 0 280 280">
+              <circle cx="140" cy="140" r="120" fill="none" stroke="rgba(255,255,255,0.05)" strokeWidth="12" />
               <motion.circle
-                cx="110" cy="110" r="90" fill="none"
-                stroke="url(#focusGrad)" strokeWidth="10" strokeLinecap="round"
-                strokeDasharray={circumference}
-                strokeDashoffset={circumference - (pct / 100) * circumference}
-                style={{ transform: 'rotate(-90deg)', transformOrigin: '110px 110px' }}
+                cx="140" cy="140" r="120" fill="none"
+                stroke="url(#focusGrad)" strokeWidth="12" strokeLinecap="round"
+                strokeDasharray={2 * Math.PI * 120}
+                strokeDashoffset={(2 * Math.PI * 120) - (pct / 100) * (2 * Math.PI * 120)}
+                style={{ transform: 'rotate(-90deg)', transformOrigin: '140px 140px' }}
                 transition={{ duration: 1, ease: 'linear' }}
               />
               <defs>
@@ -111,74 +133,75 @@ export default function FocusMode() {
               </defs>
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center">
-              <span className="text-5xl font-bold text-white font-mono">{formatTime(timeLeft)}</span>
-              <span className="text-slate-400 text-sm mt-1">Session #{session}</span>
+              <span className="text-6xl font-bold text-white font-mono tracking-tight">{formatTime(timeLeft)}</span>
+              <span className="text-slate-400 text-sm mt-2">Session #{session}</span>
             </div>
           </div>
 
           {/* Controls */}
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-6">
             <motion.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
               onClick={() => { setTimeLeft(maxTime); setRunning(false); }}
-              className="p-3 rounded-full glass text-slate-400 hover:text-white">
-              <RotateCcw size={20} />
+              className="p-4 rounded-full glass text-slate-400 hover:text-white transition-smooth">
+              <RotateCcw size={24} />
             </motion.button>
             <motion.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
               onClick={() => setRunning(r => !r)}
-              className="w-16 h-16 rounded-full flex items-center justify-center text-white shadow-lg"
-              style={{ background: 'linear-gradient(135deg, #a855f7, #FF6B35)', boxShadow: '0 0 30px rgba(168,85,247,0.4)' }}>
-              {running ? <Pause size={26} /> : <Play size={26} fill="white" />}
+              className="w-20 h-20 rounded-full flex items-center justify-center text-white shadow-lg transition-smooth"
+              style={{ background: 'linear-gradient(135deg, #a855f7, #FF6B35)', boxShadow: '0 0 40px rgba(168,85,247,0.4)' }}>
+              {running ? <Pause size={32} /> : <Play size={32} fill="white" className="ml-1" />}
             </motion.button>
             <motion.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
               onClick={handleComplete}
-              className="p-3 rounded-full glass text-green-400 hover:text-green-300">
-              <CheckCircle2 size={20} />
+              className="p-4 rounded-full glass text-green-400 hover:text-green-300 transition-smooth">
+              <CheckCircle2 size={24} />
             </motion.button>
           </div>
+
+          {/* Motivational quote */}
+          <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5 }}
+            className="text-center text-slate-400 text-sm italic mt-4 max-w-sm">
+            "{quote.text}"
+            <br/><span className="text-purple-400 font-semibold text-xs not-italic mt-2 inline-block">Bas shuru kar. Momentum will follow.</span>
+          </motion.p>
         </div>
 
-        {/* Current task */}
-        {task && (
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
-            className="glass rounded-3xl p-8"
-            style={{ border: '1px solid rgba(168,85,247,0.2)' }}>
-            <h2 className="text-lg font-bold text-white mb-1">{task.title}</h2>
-            <p className="text-slate-400 text-sm mb-4">{task.description || 'Stay focused. You got this.'}</p>
-
-            {task.subtasks?.length > 0 && (
-              <div className="space-y-3 mt-6">
-                <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Subtasks</p>
-                {task.subtasks.map((s, i) => (
-                  <button key={i} onClick={() => toggleSub(i)}
-                    className="flex items-center gap-2 w-full text-left group">
-                    {checkedSubs.includes(i)
-                      ? <CheckCircle2 size={16} className="text-green-400 flex-shrink-0" />
-                      : <Circle size={16} className="text-slate-500 group-hover:text-purple-400 flex-shrink-0 transition-smooth" />
-                    }
-                    <span className={`text-sm transition-smooth ${checkedSubs.includes(i) ? 'line-through text-slate-600' : 'text-slate-300'}`}>{s}</span>
-                  </button>
-                ))}
+        {/* Right Column: Notes & Subtasks */}
+        <div className="lg:col-span-3 space-y-6">
+          <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }}
+            className="glass rounded-3xl p-8 h-full flex flex-col">
+            
+            {task?.subtasks?.length > 0 && (
+              <div className="mb-8">
+                <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-4 flex items-center gap-2">
+                  <CheckCircle2 size={14} /> Subtasks
+                </p>
+                <div className="space-y-3">
+                  {task.subtasks.map((s, i) => (
+                    <button key={i} onClick={() => toggleSub(i)}
+                      className="flex items-start gap-3 w-full text-left group">
+                      {checkedSubs.includes(i)
+                        ? <CheckCircle2 size={18} className="text-green-400 flex-shrink-0 mt-0.5" />
+                        : <Circle size={18} className="text-slate-500 group-hover:text-purple-400 flex-shrink-0 mt-0.5 transition-smooth" />
+                      }
+                      <span className={`text-sm transition-smooth leading-tight ${checkedSubs.includes(i) ? 'line-through text-slate-600' : 'text-slate-300'}`}>{s}</span>
+                    </button>
+                  ))}
+                </div>
               </div>
             )}
 
-            <div className="mt-8">
-              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-3">Notes</p>
+            <div className="flex-1 flex flex-col">
+              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-3">Scratchpad / Notes</p>
               <textarea
                 value={note}
                 onChange={e => setNote(e.target.value)}
-                placeholder="Jot down thoughts..."
-                rows={3}
-                className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-600 outline-none focus:border-purple-500/50 resize-none transition-smooth"
+                placeholder="Jot down thoughts, distractions, or quick notes..."
+                className="w-full flex-1 bg-white/5 border border-white/10 rounded-2xl px-4 py-3 text-sm text-white placeholder-slate-600 outline-none focus:border-purple-500/50 resize-none transition-smooth min-h-[150px]"
               />
             </div>
           </motion.div>
-        )}
-
-        {/* Motivational quote */}
-        <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5 }}
-          className="text-center text-slate-500 text-sm italic">
-          "{quote.text}"
-        </motion.p>
+        </div>
       </div>
     </div>
   );

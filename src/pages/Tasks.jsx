@@ -122,14 +122,15 @@ function TaskCard({ task, onToggle, onDelete, onFocus }) {
   return (
     <motion.div
       layout
+      onClick={() => onSelect && onSelect(task)}
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -8 }}
       whileHover={{ boxShadow: `0 4px 24px ${pColor}15` }}
-      className="rounded-3xl p-6 group transition-smooth"
+      className={`rounded-3xl p-6 group task-card cursor-pointer ${task.priority === 'urgent' && !task.completed ? 'glow-border' : ''}`}
       style={{
         background: 'rgba(255,255,255,0.04)',
-        border: `1px solid rgba(255,255,255,0.08)`,
+        border: task.priority === 'urgent' && !task.completed ? undefined : `1px solid rgba(255,255,255,0.08)`,
         borderLeft: `3px solid ${pColor}`,
         opacity: task.completed ? 0.65 : 1,
       }}
@@ -158,9 +159,8 @@ function TaskCard({ task, onToggle, onDelete, onFocus }) {
               {task.category}
             </span>
             {/* Priority pill */}
-            <span className="text-xs px-2 py-0.5 rounded-full font-medium"
-              style={{ background: `${pColor}15`, color: pColor }}>
-              {task.priority}
+            <span className={`text-xs px-2 py-0.5 rounded-full font-medium priority-${task.priority}`}>
+              {task.priority === 'urgent' ? '🔴' : task.priority === 'high' ? '🟠' : task.priority === 'medium' ? '🟡' : '🟢'} {task.priority}
             </span>
             {/* Time */}
             <span className="flex items-center gap-1 text-xs text-slate-500">
@@ -198,6 +198,12 @@ function TaskCard({ task, onToggle, onDelete, onFocus }) {
             title="Focus on this">
             <Zap size={16} />
           </button>
+          <button className="p-2 rounded-lg text-slate-400 hover:text-blue-400 hover:bg-blue-400/10 transition-smooth" title="Snooze">
+            <Clock size={16} />
+          </button>
+          <button className="p-2 rounded-lg text-slate-400 hover:text-orange-400 hover:bg-orange-400/10 transition-smooth" title="Reschedule">
+            <AlertCircle size={16} />
+          </button>
           <button onClick={() => onDelete(task.id)}
             className="p-2 rounded-lg text-slate-400 hover:text-red-400 hover:bg-red-400/10 transition-smooth"
             title="Delete task">
@@ -209,6 +215,72 @@ function TaskCard({ task, onToggle, onDelete, onFocus }) {
   );
 }
 
+function TaskDetailPanel({ task, onToggle, onDelete, onFocus }) {
+  if (!task) {
+    return (
+      <div className="glass rounded-3xl p-8 text-center h-full flex flex-col items-center justify-center">
+        <div className="text-4xl mb-4 opacity-50">✨</div>
+        <h3 className="text-white font-medium mb-1">No task selected</h3>
+        <p className="text-sm text-slate-500">Select a task from the list to view its details</p>
+      </div>
+    );
+  }
+
+  const pColor = priColor[task.priority] || '#a855f7';
+  return (
+    <div className="glass rounded-3xl p-8 sticky top-24 flex flex-col h-[calc(100vh-8rem)]">
+      <div className="flex items-center justify-between mb-4">
+        <span className={`text-xs px-2 py-0.5 rounded-full font-medium priority-${task.priority}`}>
+          {task.priority === 'urgent' ? '🔴' : task.priority === 'high' ? '🟠' : task.priority === 'medium' ? '🟡' : '🟢'} {task.priority}
+        </span>
+        <button onClick={() => onDelete(task.id)} className="p-2 text-slate-500 hover:text-red-400 transition-smooth">
+          <Trash2 size={16} />
+        </button>
+      </div>
+
+      <h2 className={`text-xl font-bold mb-2 ${task.completed ? 'line-through text-slate-500' : 'text-white'}`}>{task.title}</h2>
+      
+      <div className="space-y-4 my-6 flex-1 overflow-y-auto pr-2">
+        <div className="flex items-center gap-3 text-sm text-slate-400">
+          <Clock size={16} className="text-purple-400" />
+          <span>{task.time} ({task.duration} mins)</span>
+        </div>
+        {task.deadline && (
+          <div className="flex items-center gap-3 text-sm text-slate-400">
+            <AlertCircle size={16} className="text-red-400" />
+            <span>Deadline: {new Date(task.deadline).toLocaleDateString()}</span>
+          </div>
+        )}
+        {task.subtasks?.length > 0 && (
+          <div>
+            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Subtasks</p>
+            <div className="space-y-2">
+              {task.subtasks.map((s, i) => (
+                <div key={i} className="text-sm text-slate-300 flex items-start gap-2">
+                  <span className="text-purple-400 mt-0.5">•</span> {s}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+
+      <div className="pt-4 border-t border-white/10 space-y-3">
+        <button onClick={() => onFocus(task)}
+          className="w-full py-3 rounded-xl font-semibold text-white flex items-center justify-center gap-2"
+          style={{ background: 'linear-gradient(135deg, #a855f7, #FF6B35)' }}>
+          <Zap size={18} /> Start Focus Session
+        </button>
+        <button onClick={() => onToggle(task.id)}
+          className={`w-full py-3 rounded-xl font-semibold flex items-center justify-center gap-2 border transition-smooth ${task.completed ? 'border-slate-600 text-slate-400 hover:text-white hover:border-slate-500' : 'border-green-500/50 text-green-400 hover:bg-green-500/10'}`}>
+          {task.completed ? <X size={18} /> : <CheckCircle2 size={18} />}
+          {task.completed ? 'Mark Incomplete' : 'Mark Complete'}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 /* ── Tasks Page ── */
 export default function Tasks() {
   const { tasks, addTask, toggleTask, deleteTask, setCurrentView, setFocusTask } = useApp();
@@ -217,6 +289,7 @@ export default function Tasks() {
   const [search, setSearch]       = useState('');
   const [showDone, setShowDone]   = useState(true);
   const [showAdd, setShowAdd]     = useState(false);
+  const [selectedTask, setSelectedTask] = useState(null);
 
   const filtered = tasks.filter(t => {
     if (catFilter !== 'all' && t.category !== catFilter) return false;
@@ -235,7 +308,9 @@ export default function Tasks() {
   };
 
   return (
-    <div className="space-y-5 max-w-3xl">
+    <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 max-w-7xl mx-auto items-start">
+      <div className="lg:col-span-2 space-y-5">
+
 
       {/* Header */}
       <div className="flex items-center justify-between gap-3 flex-wrap">
@@ -315,7 +390,7 @@ export default function Tasks() {
           </p>
           <AnimatePresence>
             {pending.map(t => (
-              <TaskCard key={t.id} task={t} onToggle={toggleTask} onDelete={deleteTask} onFocus={handleFocus} />
+              <TaskCard key={t.id} task={t} onToggle={toggleTask} onDelete={deleteTask} onFocus={handleFocus} onSelect={setSelectedTask} />
             ))}
           </AnimatePresence>
         </div>
@@ -328,7 +403,7 @@ export default function Tasks() {
           </p>
           <AnimatePresence>
             {done.map(t => (
-              <TaskCard key={t.id} task={t} onToggle={toggleTask} onDelete={deleteTask} onFocus={handleFocus} />
+              <TaskCard key={t.id} task={t} onToggle={toggleTask} onDelete={deleteTask} onFocus={handleFocus} onSelect={setSelectedTask} />
             ))}
           </AnimatePresence>
         </div>
@@ -347,6 +422,10 @@ export default function Tasks() {
       <AnimatePresence>
         {showAdd && <AddModal onClose={() => setShowAdd(false)} onAdd={addTask} />}
       </AnimatePresence>
+      </div>
+      <div className="hidden lg:block lg:col-span-1 h-full">
+        <TaskDetailPanel task={selectedTask} onToggle={toggleTask} onDelete={deleteTask} onFocus={handleFocus} />
+      </div>
     </div>
   );
 }
